@@ -663,6 +663,7 @@
     // =========================
     let converterSelectedFiles = [];
     let converterRows = [];
+    let skippedChecks = [];
 
     const converterAccountInputIds = {
       wfc: "accountWfcInput",
@@ -737,6 +738,7 @@
     // =========================
     function handleConverterFileSelection(event) {
       converterSelectedFiles = Array.from(event.target.files || []);
+      document.getElementById("converterCsvOutput").value = "";
       renderConverterFileList();
       setConverterStatus("ready", converterSelectedFiles.length + " file(s) selected. Press Convert to CSV.");
     }
@@ -788,6 +790,8 @@
       }
 
       converterRows = [];
+      skippedChecks = [];
+      document.getElementById("converterCsvOutput").value = "";
       setConverterStatus("ready", "Reading files...");
 
       try {
@@ -814,9 +818,19 @@
           return;
         }
 
-        converterRows = converterRows.filter(row =>
-          row && row.account && row.checkNumber && row.date && row.amount && row.payee
-        );
+        const unique = new Map();
+        for (const row of converterRows) {
+          if (!row.account || !row.checkNumber || !row.date || !row.payee || !Number.isFinite(Number(row.amount)) || Number(row.amount) <= 0) {
+            throw new TransactionRegisterError("Invalid check details. CSV blocked.");
+          }
+          const key = JSON.stringify([row.account, row.checkNumber]);
+          const previous = unique.get(key);
+          if (previous) {
+            if (previous.date !== row.date || previous.amount !== row.amount || previous.payee !== row.payee) throw new TransactionRegisterError("Conflicting duplicate check " + row.checkNumber + ". CSV blocked.");
+            skippedChecks.push(row.checkNumber + " — Duplicate");
+          } else unique.set(key, row);
+        }
+        converterRows = [...unique.values()];
 
         if (!converterRows.length) {
           setConverterStatus("error", "No check rows found. Make sure the file is one of your supported PDF or Excel formats.");
@@ -827,9 +841,10 @@
         const csvText = buildBankUploadCsv(converterRows);
         document.getElementById("converterCsvOutput").value = csvText;
 
-        setConverterStatus("success", "Done. " + converterRows.length + " CSV row(s) created.");
+        setConverterStatus("success", "Done. " + converterRows.length + " CSV row(s) created. Total: $" + (converterRows.reduce((sum, row) => sum + Math.round(Number(row.amount)*100), 0)/100).toFixed(2) + ". Skipped: " + (skippedChecks.length ? skippedChecks.join("; ") : "None"));
       } catch (error) {
         console.error(error);
+        document.getElementById("converterCsvOutput").value = "";
         if (error instanceof TransactionRegisterError) {
           document.getElementById("converterCsvOutput").value = "";
           setConverterStatus("error", error.message);
@@ -913,32 +928,31 @@
       const accountMap = getConverterAccountMap();
       const account = accountMap[checkbookId] || "";
 
+      return parseCheckbookText(text, file.name, account);
+    }
+
+    function parseCheckbookText(text, source, account) {
+      const fail = message => { throw new TransactionRegisterError(source + ": " + message); };
       const rows = [];
-      const rowRegex = /([A-Z]*\d{3,}|\d{3,})\s+(\d{2}\/\d{2}\/\d{4})\s+(CHK|WDL)\s+(.+?)\s+No\s+\S+\s+\$([\d,]+\.\d{2})/g;
-
-      let match;
-
-      while ((match = rowRegex.exec(text)) !== null) {
-        const checkNumber = normalizeCheckNumber(match[1]);
-        const date = convertSlashDateToUploadDate(match[2]);
-        const type = String(match[3]).trim();
-        const payee = cleanPayee(match[4]);
-        const amount = formatUploadAmount(match[5]);
-
-        if (type !== "CHK") {
-          continue;
-        }
-
-        rows.push({
-          source: file.name,
-          account: account,
-          checkNumber: checkNumber,
-          date: date,
-          amount: amount,
-          payee: payee
-        });
+      // Bound every transaction before interpreting any fields.
+      const starts = [...text.matchAll(/(?:^|\s)([ *^]*)([A-Z]*\d+)\s+(\d{2}\/\d{2}\/\d{4})\s+([A-Z]{2,5})\s+/g)];
+      const total = [...text.matchAll(/(\d[\d,]*)\s+Total Transaction\(s\)/gi)].pop();
+      if (!total || Number(total[1].replace(/,/g, "")) !== starts.length) fail("Transaction count mismatch. CSV blocked.");
+      for (let i = 0; i < starts.length; i++) {
+        const m = starts[i];
+        const checkNumber = normalizeCheckNumber(m[2]);
+        const end = i + 1 < starts.length ? starts[i+1].index : text.length;
+        const body = text.slice(m.index + m[0].length, end);
+        if (m[1].includes("*")) { skippedChecks.push(checkNumber + " — Voided"); continue; }
+        if (m[4] !== "CHK") { skippedChecks.push(checkNumber + " — Non-check"); continue; }
+        const detail = body.match(/^(.+?)\s+(Yes|No)\s+(\S+)(?:\s+\$([\d,]+\.\d{2}))?(?=\s|$)/);
+        if (!detail) fail("Cannot interpret check " + checkNumber);
+        if (detail[2] === "Yes") { skippedChecks.push(checkNumber + " — Reconciled"); continue; }
+        const payee = cleanPayee(detail[1]);
+        const amount = formatUploadAmount(detail[4]);
+        if (!payee || !amount || Number(amount) <= 0 || !account) fail("Missing or invalid details for check " + checkNumber);
+        rows.push({source, account, checkNumber, date: convertSlashDateToUploadDate(m[3]), amount, payee});
       }
-
       return rows;
     }
 
@@ -1031,6 +1045,7 @@
           cents += checkCents;
           if (isVoided) {
             voided++;
+            skippedChecks.push(pending.checkNumber + " — Voided");
           } else {
             activeCents += checkCents;
             rows.push({ ...pending, account: accountMap[checkbook], payee: cleanPayee(payee) });
