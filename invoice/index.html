@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="../images/icon.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <title>Invoice Maker</title>
 
@@ -894,7 +894,9 @@
       }
     }
   </style>
-</head>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><link rel="stylesheet" href="../shared/office.css">
+<script defer src="../shared/work.js"></script><script defer src="../shared/office-tools.js"></script></head>
 
 <body class="smart-tools-color-theme">
 
@@ -928,8 +930,8 @@
       ========================= -->
       <section class="panel editor-panel">
         <div class="panel-header">
-          <h2>Invoice Details</h2>
-          <button class="secondary-btn" onclick="loadSavedInvoice()">↻ Load</button>
+          <h2>Invoice details</h2>
+          <button class="secondary-btn" onclick="invoiceHistory()">Saved invoices</button>
         </div>
 
         <div class="panel-body">
@@ -1053,9 +1055,9 @@
           </div>
 
           <div class="action-row">
-            <button class="primary-btn" onclick="printInvoice()">🖨 Print / Save PDF</button>
-            <button class="secondary-btn" onclick="saveInvoice()">💾 Save</button>
-            <button class="danger-btn" onclick="clearInvoice()">🗑 Clear</button>
+            <button class="primary-btn" onclick="printInvoice()">Print / Save PDF</button>
+            <button class="secondary-btn" onclick="saveInvoice()">Save</button>
+            <button class="danger-btn" onclick="clearInvoice()">Clear</button>
           </div>
 
         </div>
@@ -1353,6 +1355,7 @@
     // REMOVE ITEM
     // =========================
     function removeItem(index) {
+      if(!confirm("Remove this item?"))return;
       invoiceItems.splice(index, 1);
 
       if (invoiceItems.length === 0) {
@@ -1658,7 +1661,7 @@
     function saveInvoice() {
       const data = collectInvoiceData();
 
-      localStorage.setItem("smartToolsInvoiceMakerData", JSON.stringify(data));
+      if(!window.archiveInvoice(data)) return;
 
       alert("Invoice saved on this device.");
     }
@@ -1812,7 +1815,7 @@
     // Follows main Smart Tools key: smartToolsHomeTheme
     // =========================
     function applyInvoiceTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
       document.body.classList.remove("smart-tools-color-theme");
       document.body.classList.remove("smart-tools-dark-theme");

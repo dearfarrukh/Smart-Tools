@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
 <title>QR Code Generator</title>
 
@@ -525,6 +525,10 @@ body.dark-mode .big-modal-sub{
   }
 }
 </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body>
@@ -641,7 +645,7 @@ let bigQrValue = "";
 ========================= */
 function applySavedTheme(){
 
-  let savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+  let savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
   if(savedTheme === "dark"){
     document.body.classList.add("dark-mode");
@@ -707,7 +711,7 @@ function updateQrInputFields(){
       <input id="qrWifiNameInput" class="input-field" type="text" placeholder="Wi-Fi name">
 
       <label class="input-label">Wi-Fi Password</label>
-      <input id="qrWifiPasswordInput" class="input-field" type="text" placeholder="Wi-Fi password">
+      <input id="qrWifiPasswordInput" class="input-field" type="password" placeholder="Wi-Fi password">
 
       <label class="input-label">Security</label>
       <select id="qrWifiSecurityInput" class="select-field">
@@ -806,7 +810,7 @@ function generateQrCode(){
   currentQrValue = value;
 
   document.getElementById("qrPreviewName").innerText = name;
-  document.getElementById("qrValueBox").innerText = value;
+  document.getElementById("qrValueBox").innerText = type==="wifi"?"Wi-Fi details hidden":value;
   document.getElementById("qrPreviewBox").style.display = "block";
 
   makeQrInBox("qrOutput", value, 220);
@@ -924,6 +928,7 @@ function printGeneratedQr(){
    SAVE GENERATED QR
 ========================= */
 function saveGeneratedQr(){
+  if(/^WIFI:/i.test(currentQrValue)&&!confirm("This QR contains Wi-Fi details. Saving keeps them readable on this device and in backups. Continue?"))return;
 
   if(!currentQrValue){
     alert("Generate QR first.");
@@ -992,7 +997,7 @@ function renderSavedQrCodes(){
       <div class="saved-info">
         <div class="saved-title">${escapeHtml(item.name)}</div>
         <div class="saved-sub">${getQrTypeLabel(item.type)} • ${item.date}</div>
-        <div class="saved-value">${escapeHtml(item.value)}</div>
+        <div class="saved-value">${escapeHtml(item.type==="wifi"?"Wi-Fi details hidden":item.value)}</div>
       </div>
 
       <div class="saved-actions">

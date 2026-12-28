@@ -510,7 +510,9 @@
       table{min-width:1050px}
     }
   </style>
-</head>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><link rel="stylesheet" href="../shared/office.css">
+<script defer src="../shared/work.js"></script><script defer src="../shared/office-tools.js"></script></head>
 <body>
   <div class="app">
     <div class="topbar">
@@ -523,9 +525,11 @@
       </div>
 
       <div class="top-actions">
-        <label class="file-btn primary" for="excelFile">📤 Upload Excel</label>
+        <label class="file-btn primary" for="excelFile">Open Excel</label>
         <input id="excelFile" type="file" accept=".xlsx,.xls,.csv" />
-        <button class="dark" onclick="downloadExcel()">⬇️ Download Updated Excel</button>
+        <button class="dark" onclick="downloadExcel()">Export Excel</button>
+        <button onclick="keepRegister()">Save register</button>
+        <button onclick="recallRegister()">Open saved</button>
         <button class="gray" onclick="loadSampleData()">Load Sample</button>
       </div>
     </div>
@@ -607,7 +611,7 @@
               <div id="resultCount" class="small-muted">Upload Excel to start</div>
               <div class="click-hint">Click any policy row to open and edit.</div>
             </div>
-            <button class="primary" onclick="addNewRow()">＋ Add New Row</button>
+            <button class="primary" onclick="addNewRow()">＋ Add policy</button>
           </div>
 
           <div class="table-wrap">
@@ -733,6 +737,27 @@
   </div>
 
 <script>
+  let sampleRegister=false;
+  const registerKey="smartToolsInsuranceRegisterV1";
+  function keepRegister(){
+    if(!rows.length||sampleRegister)return alert("Choose your own workbook or enter policies first.");
+    if(!confirm("Save this register on this device? It replaces the previously saved register. Only enable insurance sync if you want these rows in Firebase."))return;
+    try{
+      const previous=localStorage.getItem(registerKey);
+      if(previous)localStorage.setItem("smartToolsInsuranceRecoveryV1",previous);
+      localStorage.setItem(registerKey,JSON.stringify({rows,headers}));
+      alert("Register saved. Keep your original workbook for formatting.");
+    }catch{alert("Could not save. Export Excel to keep your work.")}
+  }
+  function recallRegister(){
+    try{
+      const data=JSON.parse(localStorage.getItem(registerKey));
+      if(!data||!Array.isArray(data.rows)||!Array.isArray(data.headers))return alert("No saved register available.");
+      if(rows.length&&!confirm("Replace the open workspace? Export unsaved edits first."))return;
+      rows=data.rows;headers=data.headers;originalWorkbook=null;originalWorksheet=null;originalHeaderMap={};
+      workbookName="Saved-register.xlsx";sampleRegister=false;refreshAll()
+    }catch{alert("Could not open the register.")}
+  }
   let rows = [];
   let headers = [];
   let workbookName = "insurance_tracker_updated.xlsx";
@@ -878,12 +903,8 @@
     if(originalHeaderMap["Main Expiration Date"] !== undefined){
       setOriginalCell(rowNum, "Main Expiration Date", exp, true);
     }
-    if(originalHeaderMap["Days To Expire"] !== undefined){
-      setOriginalCell(rowNum, "Days To Expire", "", true);
-    }
-    if(originalHeaderMap["Missing Info"] !== undefined){
-      setOriginalCell(rowNum, "Missing Info", "", true);
-    }
+
+
   }
 
   function getVal(row, key){
@@ -1145,10 +1166,11 @@
 
   function statusClass(status){
     const s = String(status).toLowerCase();
-    if(s.includes("covered") && !s.includes("expired") && !s.includes("soon")) return "covered";
-    if(s.includes("expired") && !s.includes("soon")) return "expired";
-    if(s.includes("soon")) return "soon";
-    if(s.includes("active")) return "active";
+    if(s.includes("verify")) return "review";
+    if(s.includes("covered") && !s.includes("expired") && !isExpiring(s)) return "covered";
+    if(s.includes("expired") && !isExpiring(s)) return "expired";
+    if(isExpiring(s)) return "soon";
+    if(s.includes("active") && !s.includes("inactive")) return "active";
     if(s.includes("missing")) return "missing";
     if(s.includes("inactive") || s.includes("replaced")) return "inactive";
     if(s.includes("review") || s.includes("covered")) return "review";
@@ -1184,36 +1206,30 @@
     const file = event.target.files[0];
     if(!file) return;
 
-    workbookName = file.name.replace(/\.(xlsx|xls|csv)$/i,"") + "_updated.xlsx";
-    document.getElementById("fileName").textContent = file.name;
-
-    const data = await file.arrayBuffer();
-    const wb = XLSX.read(data, { type:"array", cellDates:true, cellFormula:true, cellNF:true, cellStyles:true });
-    const sheetName = wb.SheetNames[0];
-    const ws = wb.Sheets[sheetName];
-
-    originalWorkbook = wb;
-    originalSheetName = sheetName;
-    originalWorksheet = ws;
-
-    const json = XLSX.utils.sheet_to_json(ws, { defval:"", raw:false });
-    if(!json.length){
-      alert("No rows found in this Excel sheet.");
-      return;
-    }
-
-    headers = Object.keys(json[0]).map(cleanHeader);
+    if(rows.length&&!confirm("Replace the current workspace? Export any edits first.")){event.target.value="";return}
+    try{
+    const data=await file.arrayBuffer();
+    const wb=XLSX.read(data,{type:"array",cellDates:true,cellFormula:true,cellNF:true,cellStyles:true});
+    const sheetName=wb.SheetNames[0],ws=wb.Sheets[sheetName];
+    const json=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
+    if(!json.length)throw Error("No records in the first sheet.");
+    workbookName=file.name.replace(/\.(xlsx|xls|csv)$/i,"")+"_updated.xlsx";
+    document.getElementById("fileName").textContent=file.name;
+    sampleRegister=false;originalWorkbook=wb;originalSheetName=sheetName;originalWorksheet=ws;
+        headers = Object.keys(json[0]).map(cleanHeader);
     buildOriginalHeaderMap();
     rows = json.map((r, idx)=>{
       const clean = {};
       Object.keys(r).forEach(k => clean[cleanHeader(k)] = r[k]);
       clean.__id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+idx);
-      clean.__sourceRow = idx + 2;
+      clean.__sourceRow = (r.__rowNum__ ?? (idx+1)) + 1;
       ensureStandardFields(clean);
       return clean;
     });
 
     refreshAll();
+    }catch(err){alert("Unable to load spreadsheet. "+err.message)}
+    finally{event.target.value=""}
   });
 
   function ensureStandardFields(row){
@@ -1310,12 +1326,12 @@
       let statusOk = true;
 
       if(selectedStatusFilter !== "all"){
-        if(selectedStatusFilter === "active") statusOk = s.includes("active");
-        if(selectedStatusFilter === "expired") statusOk = s.includes("expired") && !s.includes("soon");
-        if(selectedStatusFilter === "soon") statusOk = s.includes("soon");
+        if(selectedStatusFilter === "active") statusOk = isActivePolicy(s);
+        if(selectedStatusFilter === "expired") statusOk = s.includes("expired") && !isExpiring(s);
+        if(selectedStatusFilter === "soon") statusOk = isExpiring(s);
         if(selectedStatusFilter === "missing") statusOk = s.includes("missing");
         if(selectedStatusFilter === "inactive") statusOk = s.includes("inactive") || s.includes("replaced");
-        if(selectedStatusFilter === "review") statusOk = s.includes("review");
+        if(selectedStatusFilter === "review") statusOk = s.includes("review") || s.includes("verify");
         if(selectedStatusFilter === "covered") statusOk = s.includes("covered");
       }
 
@@ -1329,15 +1345,19 @@
     return filtered;
   }
 
+  function isExpiring(s){return /soon|expiring\b/.test(s)}
+  function isActivePolicy(s){
+    return !isExpiring(s) && !/inactive|replaced|expired|soon|verify/.test(s) && /active|covered/.test(s);
+  }
   function updateKpis(){
     const total = rows.length;
     let active=0, expired=0, soon=0, missing=0, premium=0;
 
     rows.forEach(row=>{
       const s = calcStatus(row).toLowerCase();
-      if(s.includes("active") || (s.includes("covered") && !s.includes("expired") && !s.includes("soon"))) active++;
-      if(s.includes("expired") && !s.includes("soon")) expired++;
-      if(s.includes("soon")) soon++;
+      if(isActivePolicy(s)) active++;
+      if(s.includes("expired") && !isExpiring(s)) expired++;
+      if(isExpiring(s)) soon++;
       if(s.includes("missing")) missing++;
       premium += premiumNumber(getVal(row,"premium"));
     });
@@ -1470,11 +1490,12 @@
     row.__id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
     row.__sourceRow = "";
     ensureStandardFields(row);
-    rows.unshift(row);
+    row.__draft=true;rows.unshift(row);
     editRow(0);
   }
 
   function closeModal(){
+    if(rows[editingIndex]?.__draft)rows.splice(editingIndex,1);
     document.getElementById("modalBackdrop").classList.remove("show");
     editingIndex = null;
   }
@@ -1521,6 +1542,7 @@
     if(row["Row Type"] !== undefined) row["Row Type"] = rowType;
     if(row["Update Notes"] !== undefined) row["Update Notes"] = notes;
 
+    delete row.__draft;row.__edited=true;
     closeModal();
     refreshAll();
 
@@ -1530,6 +1552,7 @@
   }
 
   function markInactive(){
+    if(!confirm("Mark this policy inactive? Save changes to apply."))return;
     document.getElementById("f_rowType").value = "Inactive / Replaced";
     document.getElementById("f_status").value = "Inactive / Replaced";
   }
@@ -1563,6 +1586,17 @@
     // Best mode: update the original uploaded workbook directly.
     // This keeps original columns and existing Excel formulas when possible.
     if(originalWorkbook && originalWorksheet){
+      const range=XLSX.utils.decode_range(originalWorksheet["!ref"]);
+      for(const row of rows.filter(r=>r.__edited)){
+        for(const key of Object.keys(fieldMap)){
+          if(!getVal(row,key)||findHeaderForKey(key))continue;
+          const h=preferredHeader(key);
+          originalHeaderMap[h]=++range.e.c;
+          originalWorksheet[XLSX.utils.encode_cell({r:range.s.r,c:range.e.c})]={t:"s",v:h};
+        }
+        if(!row.__sourceRow)row.__sourceRow=++range.e.r+1;
+      }
+      originalWorksheet["!ref"]=XLSX.utils.encode_range(range);
       rows.forEach(row => updateOriginalWorkbookRow(row));
 
       XLSX.writeFile(originalWorkbook, workbookName || "insurance_tracker_updated.xlsx", {
@@ -1630,6 +1664,8 @@
   }
 
   function loadSampleData(){
+    if(rows.length&&!confirm("Replace the current workspace with sample data? Export edits first."))return;
+    originalWorkbook=null;originalWorksheet=null;originalHeaderMap={};workbookName="example.xlsx";sampleRegister=true;
     rows = [
       {
         "Entity":"Windsor Fuel Co., Inc.",

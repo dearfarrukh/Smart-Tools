@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="../images/icon.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <title>Security Tools</title>
 
@@ -281,6 +281,10 @@
       }
     }
   </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body class="smart-tools-color-theme">
@@ -301,7 +305,7 @@
     <div class="inner-page-hero">
       <h1>Security Tools</h1>
       <p>
-        QR Generator, Password Generator, and Password Vault are grouped here to keep your main Smart Tools page clean.
+        Create a code, generate a password or unlock your vault.
       </p>
     </div>
 
@@ -375,7 +379,7 @@
     // Follows main page key: smartToolsHomeTheme
     // =========================
     function applySecurityTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
       document.body.classList.remove("smart-tools-color-theme");
       document.body.classList.remove("smart-tools-dark-theme");

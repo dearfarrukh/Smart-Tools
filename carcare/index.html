@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="../images/icon.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <title>Car Care</title>
 
@@ -61,7 +61,7 @@
     }
 
     button {
-      user-select: none;
+      user-select: auto;
       -webkit-user-select: none;
       touch-action: manipulation;
     }
@@ -1250,7 +1250,9 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
       }
     }
   </style>
-</head>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><link rel="stylesheet" href="garage.css">
+<script defer src="../shared/work.js"></script><script defer src="garage.js"></script></head>
 
 <body class="smart-tools-color-theme">
 
@@ -1270,7 +1272,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
     <div class="page-inner">
 
       <div class="inner-page-hero">
-        <h1>Car Care</h1>
+        <h1>My Garage</h1>
         <p>
           Track maintenance, repairs, oil changes, reminders, receipts, and expenses for all your cars.
         </p>
@@ -1282,7 +1284,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
           </div>
           <div class="hero-mini-box">
             <div id="allServicesCount" class="hero-mini-number">0</div>
-            <div class="hero-mini-label">Services</div>
+            <div class="hero-mini-label">Records</div>
           </div>
           <div class="hero-mini-box">
             <div id="allTotalCost" class="hero-mini-number">$0</div>
@@ -1312,7 +1314,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
   </div>
 </div>
       <div class="main-actions single-action">
-        <button class="action-btn save-btn" onclick="openCarForm()">＋ Add Car</button>
+        <button class="action-btn save-btn" onclick="openCarForm()">＋ Add vehicle</button>
       </div>
 
       <div id="carGrid" class="car-grid"></div>
@@ -1342,7 +1344,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
         <div class="hero-mini-grid">
           <div class="hero-mini-box">
             <div id="detailTotalServices" class="hero-mini-number">0</div>
-            <div class="hero-mini-label">Services</div>
+            <div class="hero-mini-label">Records</div>
           </div>
           <div class="hero-mini-box">
             <div id="detailTotalSpent" class="hero-mini-number">$0</div>
@@ -1365,11 +1367,11 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
       </div>
 
       <div class="detail-option-grid">
-        <button id="servicesTabBtn" class="detail-option-btn" onclick="showCarTab('services')">View Serv.</button>
+        <button id="servicesTabBtn" class="detail-option-btn" onclick="showCarTab('services')">History</button>
         <button id="profileTabBtn" class="detail-option-btn" onclick="showCarTab('profile')">Profile</button>
         <button id="remindersTabBtn" class="detail-option-btn" onclick="showCarTab('reminders')">Reminders</button>
-        <button id="reportsTabBtn" class="detail-option-btn" onclick="showCarTab('reports')">Report</button>
-        <button id="mileageTabBtn" class="detail-option-btn mileage-full-btn" onclick="showCarTab('mileage')">Mileage Tracker</button>
+        <button id="reportsTabBtn" class="detail-option-btn" onclick="showCarTab('reports')">Expenses & reports</button>
+        <button id="mileageTabBtn" class="detail-option-btn mileage-full-btn" onclick="showCarTab('mileage')">Mileage & lease</button>
       </div>
 
       <div id="emptyDetailPrompt" class="empty-detail-prompt">
@@ -1434,7 +1436,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
 
               <div class="button-row">
                 <button id="saveServiceBtn" class="action-btn save-btn" onclick="saveCarService()">Save Service</button>
-                <button class="action-btn reset-btn" onclick="resetServiceForm()">Clear</button>
+                <button class="action-btn reset-btn" onclick="garageUI.cancel()">Cancel</button>
               </div>
             </div>
           </div>
@@ -1506,7 +1508,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
 
               <div class="button-row">
                 <button id="saveReminderBtn" class="action-btn save-btn" onclick="saveCarReminder()">Save Reminder</button>
-                <button class="action-btn reset-btn" onclick="resetReminderForm()">Clear</button>
+                <button class="action-btn reset-btn" onclick="garageUI.cancel()">Cancel</button>
               </div>
             </div>
           </div>
@@ -1527,7 +1529,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
       ========================= -->
       <div id="reportsTabPanel" class="tab-panel">
         <div class="card">
-          <div class="card-title">Report</div>
+          <div class="card-title">Expenses & reports</div>
           <div class="card-subtitle">View summary, download CSV, or print/save as PDF.</div>
 
           <div id="reportGrid" class="report-grid"></div>
@@ -1611,7 +1613,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
       <div class="mini-grid-2">
         <div>
           <div class="form-label">Car Name</div>
-          <input id="carNameInput" class="car-input" type="text" placeholder="Mazda CX-50">
+          <input id="carNameInput" class="car-input" type="text" placeholder="Vehicle name">
         </div>
         <div>
           <div class="form-label">Icon</div>
@@ -1735,7 +1737,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
     // Follows main page key: smartToolsHomeTheme
     // =========================
     function applySmartToolsTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
       document.body.classList.remove("smart-tools-color-theme");
       document.body.classList.remove("smart-tools-dark-theme");
@@ -1767,81 +1769,35 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
     // =========================
     // DEFAULT DATA
     // =========================
-    function getDefaultCarData() {
-      return {
-        cars: [
-          {
-            id: "car_" + Date.now() + "_1",
-            name: "Mazda CX-50",
-            icon: "🚙",
-            makeModel: "Mazda CX-50",
-            year: "",
-            plate: "",
-            vin: "",
-            insurance: "",
-            registrationExpiry: "",
-            inspectionExpiry: "",
-            currentMileage: "",
-            notes: "",
-            mileageTracker: getDefaultMileageTracker("lease"),
-            services: [],
-            reminders: []
-          },
-          {
-            id: "car_" + Date.now() + "_2",
-            name: "Toyota Camry",
-            icon: "🚗",
-            makeModel: "Toyota Camry",
-            year: "",
-            plate: "",
-            vin: "",
-            insurance: "",
-            registrationExpiry: "",
-            inspectionExpiry: "",
-            currentMileage: "",
-            notes: "",
-            mileageTracker: getDefaultMileageTracker("paid"),
-            services: [],
-            reminders: []
-          }
-        ]
-      };
-    }
+    function getDefaultCarData() { return {cars: []}; }
 
-    // =========================
-    // MIGRATE OLD DATA IF FOUND
-    // =========================
+    // Keep the original legacy key intact. Never seed an empty garage or schedule a cloud write.
     function migrateOldDataIfNeeded() {
-      const newSaved = localStorage.getItem(CAR_DATA_KEY);
-      if (newSaved) return;
-
-      const oldSaved = localStorage.getItem(OLD_CAR_DATA_KEY);
-      if (!oldSaved) {
-        saveCarData(getDefaultCarData());
+      const current = localStorage.getItem(CAR_DATA_KEY);
+      if (current !== null) {
+        const parsed = JSON.parse(current);
+        if (!Array.isArray(parsed?.cars) || parsed.cars.some(c => !c || typeof c !== "object"))
+          throw Error("Invalid vehicle records");
         return;
       }
-
-      try {
-        const oldData = JSON.parse(oldSaved);
-        const migrated = getDefaultCarData();
-
-        if (oldData && Array.isArray(oldData.mazdaCx50)) {
-          migrated.cars[0].services = oldData.mazdaCx50.map(oldServiceToNewService);
-        }
-
-        if (oldData && Array.isArray(oldData.toyotaCamry)) {
-          migrated.cars[1].services = oldData.toyotaCamry.map(oldServiceToNewService);
-        }
-
-        saveCarData(migrated);
-      } catch (error) {
-        saveCarData(getDefaultCarData());
+      const legacy = localStorage.getItem(OLD_CAR_DATA_KEY);
+      if (legacy === null) return;
+      const data = JSON.parse(legacy);
+      const cars = [];
+      for (const [key, type] of [["mazdaCx50", "lease"], ["toyotaCamry", "paid"]]) {
+        if (!Object.hasOwn(data,key)) continue;
+        if (!Array.isArray(data[key])) throw Error("Invalid vehicle data");
+        if (!data[key].length) continue;
+        const name = key.replace(/([A-Z])/g," $1").replace(/^./,v=>v.toUpperCase()).replace("Cx50","CX-50");
+        cars.push({id:"legacy_"+key,name,makeModel:name,icon:"🚗",
+          mileageTracker:getDefaultMileageTracker(type),
+          services:data[key].map(oldServiceToNewService), reminders:[]});
       }
+      if (!Object.keys(data).every(k=>["mazdaCx50","toyotaCamry"].includes(k))) throw Error("Unknown legacy data");
+      if (cars.length && localStorage.getItem(CAR_DATA_KEY)===null)
+        localStorage.setItem(CAR_DATA_KEY, JSON.stringify({cars}));
     }
 
-    // =========================
-    // OLD SERVICE TO NEW SERVICE
-    // =========================
     function oldServiceToNewService(item) {
       return {
         id: item.id || ("service_" + Date.now() + "_" + Math.random().toString(16).slice(2)),
@@ -1874,6 +1830,7 @@ body.smart-tools-dark-theme .cloud-menu-dot-btn {
         }
 
         parsed.cars = parsed.cars.map(car => ({
+          ...car,
           id: car.id || ("car_" + Date.now() + "_" + Math.random().toString(16).slice(2)),
           name: car.name || "My Car",
           icon: car.icon || "🚗",
@@ -2306,7 +2263,9 @@ function applyCarCareCloudData(cloudCarData, cloudDeletedIds) {
 // =========================
 // AUTO CHECK / AUTO LOAD CAR CARE FROM CLOUD
 // =========================
+let garageReady = false;
 async function autoCheckCarCareCloud() {
+  if (!garageReady) return;
   try {
     if (carCareCloudAutoCheckDone) return;
     if (!window.smartToolsCloud) return;
@@ -2510,34 +2469,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
 
       if (!carGrid) return;
 
-      if (data.cars.length === 0) {
-        carGrid.innerHTML = `
-          <div class="card empty-service-box" style="grid-column:1/-1;">
-            No cars added yet.<br>
-            Tap Add Car to start tracking your car maintenance.
-          </div>
-        `;
-      } else {
-        carGrid.innerHTML = data.cars.map(car => {
-          const dueInfo = getNextReminderText(car);
-          const dueClass = dueInfo.status === "due" ? "due" : dueInfo.status === "soon" ? "soon" : "";
-
-          return `
-            <div class="card car-card" onclick="openCarDetails('${car.id}')">
-              <div class="car-card-top">
-                <div class="car-icon">${escapeHtml(car.icon || "🚗")}</div>
-                <div>
-                  <div class="car-name">${escapeHtml(car.name || "My Car")}</div>
-                  <div class="car-info">
-                    <span class="due-pill ${dueClass}">${escapeHtml(dueInfo.text)}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
+      garageUI.cards(data.cars);
       renderAllCarsHeroStats(data);
       applySmartToolsTheme();
     }
@@ -2593,7 +2525,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
       hideAllCarTabs();
       renderCarDetailsPage();
 
-      window.scrollTo(0, 0);
+      document.body.scrollTop=0; window.scrollTo(0, 0);
     }
 
     // =========================
@@ -2616,7 +2548,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
       resetReminderForm();
       renderCarMainPage();
 
-      window.scrollTo(0, 0);
+      document.body.scrollTop=0; window.scrollTo(0, 0);
     }
 
     // =========================
@@ -2680,6 +2612,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
       renderReminderList(car);
       renderReportGrid(car);
       renderMileageTracker(car);
+      garageUI.details(car);
 
       applySmartToolsTheme();
     }
@@ -2729,6 +2662,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
       const cost = getValue("serviceCostInput");
       const notes = getValue("serviceNotesInput");
 
+      if(!garageUI.validService(cost)) return;
       if (date === "" && mileage === "" && cost === "" && notes === "") {
         alert("Please enter service details first.");
         return;
@@ -2781,7 +2715,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
       resetServiceForm();
       renderCarDetailsPage();
       renderCarMainPage();
-      alert("Service saved.");
+      garageUI.saved("Record saved");
     }
 
     // =========================
@@ -2944,6 +2878,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
 
       setValue("serviceDateInput", service.date || "");
       setValue("serviceMileageInput", service.mileage || "");
+      if(service.type && !Array.from(document.getElementById("serviceTypeInput").options).some(o=>o.value===service.type))document.getElementById("serviceTypeInput").add(new Option(service.type,service.type));
       setValue("serviceTypeInput", service.type || "Other");
       setValue("serviceCostInput", service.cost || "");
       setValue("serviceNotesInput", service.notes || "");
@@ -3071,6 +3006,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
         setValue("carNotesInput", "");
       }
 
+      garageUI.profile(editingCarId);
       openModal("carFormModal");
     }
 
@@ -3127,7 +3063,11 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
         });
       }
 
+      const target=data.cars.find(c=>c.id===editingCarId)||data.cars[0];
+      if(editingCarId && target.id!==editingCarId){alert("This vehicle is no longer available.");return}
+      target.mileageTracker.type=getValue("garageOwnership");
       saveCarData(data);
+      garageUI.savePhoto(target.id);
       closeCarForm();
       renderCarMainPage();
 
@@ -3215,7 +3155,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
       resetReminderForm();
       renderCarDetailsPage();
       renderCarMainPage();
-      alert("Reminder saved.");
+      garageUI.saved("Reminder saved");
     }
 
     // =========================
@@ -3395,7 +3335,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
       reportGrid.innerHTML = `
         <div class="report-box">
           <div class="report-number">${stats.serviceCount}</div>
-          <div class="report-label">Total Services</div>
+          <div class="report-label">Total records</div>
         </div>
         <div class="report-box">
           <div class="report-number">${formatMoneyShort(stats.totalCost)}</div>
@@ -3565,7 +3505,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
     // DEFAULT MILEAGE TRACKER
     // =========================
     function getDefaultMileageTracker(type) {
-      return { type: type || "paid", leaseStartDate: type === "lease" ? "2024-12-10" : "", leaseMonths: "36", allowedMiles: "30000", actualOdo: type === "lease" ? "14650" : "", overMileRate: "0.15", updateDate: getTodayDateString(), history: [] };
+      return { type: type || "paid", leaseStartDate: "", leaseMonths: "36", allowedMiles: "30000", actualOdo: "", overMileRate: "0.15", updateDate: getTodayDateString(), history: [] };
     }
 
     // =========================
@@ -3574,7 +3514,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
     function normalizeMileageTracker(tracker) {
       const base = getDefaultMileageTracker("paid");
       if (!tracker || typeof tracker !== "object") return base;
-      return { type: tracker.type === "lease" ? "lease" : "paid", leaseStartDate: tracker.leaseStartDate || "", leaseMonths: tracker.leaseMonths || "36", allowedMiles: tracker.allowedMiles || "30000", actualOdo: tracker.actualOdo || "", overMileRate: tracker.overMileRate || "0.15", updateDate: tracker.updateDate || getTodayDateString(), history: Array.isArray(tracker.history) ? tracker.history : [] };
+      return { ...tracker, type: tracker.type === "lease" ? "lease" : "paid", leaseStartDate: tracker.leaseStartDate || "", leaseMonths: tracker.leaseMonths || "36", allowedMiles: tracker.allowedMiles || "30000", actualOdo: tracker.actualOdo || "", overMileRate: tracker.overMileRate || "0.15", updateDate: tracker.updateDate || getTodayDateString(), history: Array.isArray(tracker.history) ? tracker.history : [] };
     }
 
     // =========================
@@ -3655,7 +3595,7 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
       saveCarData(data);
       renderCarDetailsPage();
       renderCarMainPage();
-      alert("Mileage history added.");
+      garageUI.saved("Mileage logged");
     }
 
     // =========================
@@ -3776,27 +3716,9 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
     // =========================
     // FOCUS SERVICE FORM
     // =========================
-    function focusServiceForm() {
-      setTimeout(function() {
-        const card = document.getElementById("serviceFormCard");
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 80);
-    }
-
-    // =========================
-    // FOCUS REMINDER FORM
-    // =========================
-    function focusReminderForm() {
-      setTimeout(function() {
-        const card = document.getElementById("reminderFormCard");
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 80);
-    }
-
-    // =========================
-    // MODAL HELPERS
-    // =========================
-    function openModal(id) {
+    function focusServiceForm(){ garageUI.form("service"); }
+    function focusReminderForm(){ garageUI.form("reminder"); }
+        function openModal(id) {
       const modal = document.getElementById(id);
       if (modal) modal.classList.add("show");
       applySmartToolsTheme();
@@ -4043,7 +3965,13 @@ window.addEventListener("smartToolsCloudUserChanged", function() {
     // PAGE LOAD
     // =========================
    document.addEventListener("DOMContentLoaded", function() {
-  migrateOldDataIfNeeded();
+  try { migrateOldDataIfNeeded(); garageReady=true; } catch {
+    const message=document.createElement("p");
+    message.textContent="Garage could not open safely. Your saved records were left in place.";
+    const home=document.createElement("a");home.href="../";home.textContent="Return home";
+    document.body.replaceChildren(message,home);
+    return;
+  }
   applySmartToolsTheme();
   resetServiceForm();
   renderCarMainPage();

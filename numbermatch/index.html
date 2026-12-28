@@ -15,7 +15,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Number Match Finder</title>
+  <title>Number Match</title>
 
   <style>
     /* =========================
@@ -636,7 +636,9 @@
       }
     }
   </style>
-</head>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><link rel="stylesheet" href="../shared/office.css">
+<script defer src="../shared/work.js"></script><script defer src="../shared/office-tools.js"></script></head>
 
 <body class="smart-tools-color-theme">
 
@@ -654,7 +656,7 @@
   <div class="page-inner">
 
     <div class="inner-page-hero">
-      <h1>Number Match Finder</h1>
+      <h1>Number Match</h1>
       <p>
         Paste one number per line, enter your target total, then press Find Match.
         This tool checks from the beginning of your list first and stops at the first exact answer it finds.
@@ -668,7 +670,7 @@
       ========================= -->
       <div>
         <div class="card">
-          <div class="card-title">Paste Your Numbers</div>
+          <div class="card-title">Amounts</div>
           <div class="card-subtitle">Enter one number on each line. Example: 548.25</div>
 
           <textarea
@@ -687,7 +689,7 @@
       <div>
 
         <div class="card">
-          <div class="card-title">Target Total</div>
+          <div class="card-title">Target total</div>
           <div class="card-subtitle">Type the exact total you want to match.</div>
 
           <input
@@ -714,22 +716,22 @@
 
         <div class="card">
           <div class="card-title">Actions</div>
-          <div class="card-subtitle">Press Find Match to search. Press Reset to clear everything.</div>
+          <div class="card-subtitle">Press Compare to search. Press Reset to clear everything.</div>
 
           <div class="button-row">
-            <button class="action-btn find-btn" onclick="findNumberMatch()">Find Match</button>
+            <button class="action-btn find-btn" onclick="reviewMatch()">Compare</button>
             <button class="action-btn reset-btn" onclick="resetNumberMatch()">Reset</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">Result</div>
+          <div class="card-title">Review results</div>
           <div class="card-subtitle">Your first exact result will show here.</div>
 
           <div id="resultBox" class="result-box">
             <div class="result-placeholder">
               No result yet.<br><br>
-              Paste your numbers, enter a target total, and press <strong>Find Match</strong>.
+              Paste your numbers, enter a target total, and press <strong>Compare</strong>.
             </div>
           </div>
         </div>
@@ -751,7 +753,7 @@ function goBackToMainPage() {
     // Same key as main page: smartToolsTheme
     // =========================
     function applySmartToolsTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
       const themeBtn = document.getElementById("smartThemeToggleBtn");
 
       document.body.classList.remove("smart-tools-color-theme");
@@ -881,6 +883,7 @@ function goBackToMainPage() {
         }
 
         const cleanLine = originalLine.replace(/,/g, "");
+        if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(cleanLine)) return originalLine;
         const numberValue = parseFloat(cleanLine);
 
         if (isNaN(numberValue)) {
@@ -919,6 +922,7 @@ function goBackToMainPage() {
         return;
       }
 
+      if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(cleanValue)) return;
       const numberValue = parseFloat(cleanValue);
 
       if (isNaN(numberValue)) {
@@ -939,7 +943,7 @@ function goBackToMainPage() {
       document.getElementById("resultBox").innerHTML = `
         <div class="result-placeholder">
           No result yet.<br><br>
-          Paste your numbers, enter a target total, and press <strong>Find Match</strong>.
+          Paste your numbers, enter a target total, and press <strong>Compare</strong>.
         </div>
       `;
 
@@ -1066,6 +1070,7 @@ function goBackToMainPage() {
       const targetCents = Math.round(targetNumber * 100);
       const match = findFirstMatch(parsedResult.numbers, targetCents, 0, [], 0);
 
+      window.showComparison?.(parsedResult.numbers,match);
       if (match) {
         const matchedLines = match.map(item => item.display).join("<br>");
         const matchedTotal = (match.reduce((sum, item) => sum + item.value, 0) / 100).toFixed(2);

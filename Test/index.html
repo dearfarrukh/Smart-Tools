@@ -3,7 +3,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
@@ -167,6 +167,9 @@ body{font-family:'DM Sans',sans-serif;background:#f0ece4;min-height:100vh;paddin
 /* hidden */
 .hidden{display:none!important}
 </style>
+<script defer src="../shared/navigation.js"></script><link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -174,7 +177,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0ece4;min-height:100vh;paddin
   <!-- Header -->
   <div class="header">
     <div class="header-top">
-      <span class="app-title">Smart Tools</span>
+      <span class="app-title">Test page · Trips last only until reload</span>
     </div>
     <div class="header-logo">
       <div class="logo-icon"><i class="ti ti-plane" aria-hidden="true"></i></div>
@@ -182,15 +185,15 @@ body{font-family:'DM Sans',sans-serif;background:#f0ece4;min-height:100vh;paddin
     </div>
     <div class="header-stats">
       <div class="stat">
-        <div class="stat-num" id="stat-upcoming">2</div>
+        <div class="stat-num" id="stat-upcoming">0</div>
         <div class="stat-label">Upcoming</div>
       </div>
       <div class="stat">
-        <div class="stat-num" id="stat-history">3</div>
+        <div class="stat-num" id="stat-history">0</div>
         <div class="stat-label">History</div>
       </div>
       <div class="stat">
-        <div class="stat-num" id="stat-total">5</div>
+        <div class="stat-num" id="stat-total">0</div>
         <div class="stat-label">Total trips</div>
       </div>
     </div>
@@ -225,23 +228,10 @@ body{font-family:'DM Sans',sans-serif;background:#f0ece4;min-height:100vh;paddin
   </div>
 
   <!-- Bottom nav -->
-  <nav class="bottom-nav">
-    <div class="nav-item active">
-      <i class="ti ti-wallet" aria-hidden="true"></i>
-      <span>Wallet</span>
-    </div>
-    <div class="nav-item">
-      <i class="ti ti-history" aria-hidden="true"></i>
-      <span>History</span>
-    </div>
-    <div class="nav-item">
-      <i class="ti ti-users" aria-hidden="true"></i>
-      <span>Travelers</span>
-    </div>
-    <div class="nav-item">
-      <i class="ti ti-settings" aria-hidden="true"></i>
-      <span>Settings</span>
-    </div>
+  <nav class="bottom-nav" aria-label="Travel test">
+    <button class="p-btn" onclick="document.querySelectorAll('.filter-btn')[0].click()">All trips</button>
+    <button class="p-btn" onclick="document.querySelectorAll('.filter-btn')[2].click()">History</button>
+    <a class="p-btn" href="../travel-wallet/">Travel Wallet</a>
   </nav>
 </div>
 
@@ -381,6 +371,7 @@ function markDone(id){
 }
 
 function deleteTrip(id){
+  if(!confirm("Delete this test trip?"))return;
   closeMenus();
   trips=trips.filter(x=>x.id!==id);
   updateStats();renderCards();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Grocery List</title>
 
 <style>
@@ -609,6 +609,10 @@ textarea{
   }
 }
 </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body>
@@ -1108,9 +1112,12 @@ function renderGroceryList(){
 
   listEl.innerHTML = "";
 
-  const displayItems = getSortedItems();
+  const displayItems = window.shoppingView?shoppingView(getSortedItems()):getSortedItems();
 
-  listCountText.textContent = groceryItems.length === 1 ? "1 item" : groceryItems.length + " items";
+  const bought=groceryItems.filter(i=>i.bought).length;
+  listCountText.textContent=(groceryItems.length-bought)+" left · "+bought+" bought";
+  emptyState.querySelector(".emptyTitle").textContent=groceryItems.length?"Nothing in this view":"Your list is empty";
+  emptyState.querySelector(".emptyText").textContent=groceryItems.length?"Try All or another category.":"Add an item above to start shopping.";
 
   if(displayItems.length === 0){
     emptyState.style.display = "block";
@@ -1123,7 +1130,7 @@ function renderGroceryList(){
     card.className = "groceryItem" + (item.bought ? " bought" : "");
 
     card.innerHTML = `
-      <button class="checkBtn" onclick="toggleBought('${escapeJs(item.id)}')">${item.bought ? "✓" : ""}</button>
+      <button class="checkBtn" aria-label="Toggle purchased" aria-pressed="${!!item.bought}" onclick="toggleBought('${escapeJs(item.id)}')">${item.bought ? "✓" : ""}</button>
 
       <div class="itemInfo">
         <div class="itemName">${escapeHtml(item.name)}</div>
@@ -1134,8 +1141,8 @@ function renderGroceryList(){
       </div>
 
       <div class="itemActions">
-        <button class="iconBtn" onclick="openEditModal('${escapeJs(item.id)}')">✎</button>
-        <button class="iconBtn delete" onclick="deleteItem('${escapeJs(item.id)}')">🗑</button>
+        <button class="iconBtn" aria-label="Edit item" onclick="openEditModal('${escapeJs(item.id)}')">✎</button>
+        <button class="iconBtn delete" aria-label="Delete item" onclick="deleteItem('${escapeJs(item.id)}')">×</button>
       </div>
     `;
 

@@ -5,7 +5,7 @@
 
 <meta
   name="viewport"
-  content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  content="width=device-width, initial-scale=1.0, viewport-fit=cover"
 />
 
 <title>Weather</title>
@@ -861,6 +861,10 @@ input{
   }
 }
 </style>
+<script defer src="../shared/navigation.js"></script>
+
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body>
@@ -1358,6 +1362,7 @@ async function loadWeather(lat, lon, city, subtitle, isGps){
 
     hideLoading();
 
+    if(cityName.textContent==="Loading..."){cityName.textContent="Unavailable";updatedTime.textContent="Search for a city to retry."}else updatedTime.textContent="Refresh failed · "+updatedTime.textContent;
     showError("Weather failed to load. Please check internet connection and try again.");
 
   }
@@ -1397,7 +1402,7 @@ function updateMainWeather(data, city, subtitle, speedUnit){
   const now = new Date();
 
   updatedTime.innerText =
-    "Updated " +
+    "Updated " + now.toLocaleDateString()+" · " +
     now.toLocaleTimeString("en-US", {
       hour:"numeric",
       minute:"2-digit"
@@ -1740,6 +1745,7 @@ function renderSavedCities(){
 
     deleteBtn.onclick = function(){
 
+      if(!confirm("Remove this saved city?"))return;
       savedCities.splice(index, 1);
 
       localStorage.setItem(
@@ -1775,11 +1781,7 @@ function addSavedCity(place){
 
     savedCities.unshift(place);
 
-    if(savedCities.length > 12){
 
-      savedCities = savedCities.slice(0, 12);
-
-    }
 
     localStorage.setItem(
       "savedWeatherCitiesV2",

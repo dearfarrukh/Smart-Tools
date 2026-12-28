@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover" />
   <title>Card Wallet – Smart Tools</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -207,6 +207,10 @@
       color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font);
     }
   </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 <body>
 
@@ -228,7 +232,7 @@
 
 <div class="header">
     <div>
-      <div class="header-title">💳 My Cards</div>
+      <div class="header-title">Card Wallet</div>
       <div class="header-sub" id="card-count">0 cards saved</div>
     </div>
     <button class="btn-add" onclick="openAdd()">+ Add Card</button>
@@ -247,9 +251,9 @@
 
   <!-- Filter Pills -->
   <div class="filter-row">
-    <button class="filter-pill active" data-mode="last4" onclick="setSearchMode('last4')">🔢 Last 4</button>
-    <button class="filter-pill" data-mode="bank"  onclick="setSearchMode('bank')">🏦 Bank</button>
-    <button class="filter-pill" data-mode="type"  onclick="setSearchMode('type')">💳 Type</button>
+    <button class="filter-pill active" data-mode="last4" onclick="setSearchMode('last4')">Last 4</button>
+    <button class="filter-pill" data-mode="bank"  onclick="setSearchMode('bank')">Bank</button>
+    <button class="filter-pill" data-mode="type"  onclick="setSearchMode('type')"> Type</button>
   </div>
 
   <!-- Type filter buttons (only shown when mode=type) -->
@@ -296,9 +300,9 @@
       <div class="color-row" id="color-row"></div>
 
       <label class="field-label">Notes <span style="color:#c0b8dc;font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
-      <textarea class="glass-input" id="f-notes" rows="2" placeholder="e.g. Main card, Travel rewards, Work expenses…"></textarea>
+      <textarea class="glass-input" id="f-notes" autocomplete="off" rows="2" placeholder="e.g. Main card, Travel rewards, Work expenses…"></textarea>
 
-      <button class="btn-save" id="btn-save" onclick="handleSave()">Add Card</button>
+      <small class="st-caption">Saved on this device. Never enter a full card number, PIN or security code.</small><button class="btn-save" id="btn-save" onclick="handleSave()">Add Card</button><button class="st-link" onclick="closeForm()">Cancel</button>
     </div>
   </div>
 
@@ -379,7 +383,7 @@
 
       if (filtered.length === 0) {
         list.innerHTML = `<div class="empty-state">
-          <div class="icon">💳</div>
+          <div class="icon">${window.stIcon?.("wallet")||""}</div>
           <div class="title">${searchVal||typeFilter!=="all" ? "No matching cards found" : "No cards saved yet"}</div>
           ${!searchVal&&typeFilter==="all" ? '<div class="sub">Tap "+ Add Card" to get started</div>' : ""}
         </div>`;
@@ -388,7 +392,7 @@
 
       list.innerHTML = filtered.map(card => {
         const [from,to] = GRADIENTS[card.colorIndex % GRADIENTS.length];
-        const notesHtml = card.notes ? `<div class="card-notes-row">📝 ${esc(card.notes)}</div>` : "";
+        const notesHtml = "";
         return `<div class="card-wrapper">
           <div class="card-visual" style="background:linear-gradient(140deg,${from},${to})">
             <div class="deco1"></div><div class="deco2"></div>
@@ -399,7 +403,7 @@
                 <div class="card-type-badge">${esc(card.type)}</div>
               </div>
             </div>
-            <div class="card-number">•••• &nbsp;•••• &nbsp;•••• &nbsp;${esc(card.last4)}</div>
+            <div class="card-number">•••• &nbsp;•••• &nbsp;•••• &nbsp;${esc(String(card.last4||"").slice(-4))}</div>
             <div class="card-bottom-row">
               <div>
                 <div class="card-exp-label">Expires</div>
@@ -411,8 +415,8 @@
           </div>
           <button class="card-menu-btn" onclick="toggleMenu('${card.id}',event)">⋮</button>
           <div class="card-dropdown" id="menu-${card.id}">
-            <button class="dd-edit" onclick="openEdit('${card.id}');closeAllMenus()">✏️ Edit Card</button>
-            <button class="dd-delete" onclick="openDelete('${card.id}');closeAllMenus()">🗑️ Delete Card</button>
+            <button class="dd-edit" onclick="openEdit('${card.id}');closeAllMenus()">Edit card</button>
+            <button class="dd-delete" onclick="openDelete('${card.id}');closeAllMenus()">Delete card</button>
           </div>
         </div>`;
       }).join("");
@@ -539,6 +543,8 @@
       const expiry=document.getElementById("f-expiry").value.trim();
       const notes=document.getElementById("f-notes").value.trim();
       if (!bank||last4.length!==4||!expiry) { alert("Please fill in Bank Name, Last 4 Digits, and Expiry Date."); return; }
+      if(!/^\d{4}$/.test(last4)||! /^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)){alert("Enter four digits and a valid MM/YY expiry.");return}
+      if(/(?:\d[ -]?){12,}|\b(?:pin|cvv|cvc|password)\s*[:=]?\s*\d/i.test(bank+" "+notes)){alert("Do not enter a full card number, PIN, password or security code.");return}
       const data={bank,last4,expiry,notes,type:currentType,network:currentNetwork,colorIndex:currentColor};
       if (editingId) { cards=cards.map(c=>c.id===editingId?{...c,...data}:c); }
       else { cards.push({id:Date.now().toString(),...data}); }

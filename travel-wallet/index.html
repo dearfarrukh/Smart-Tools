@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
 <title>Travel Wallet</title>
 
@@ -1120,6 +1120,10 @@ textarea.form-input{
   }
 }
 </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body>
@@ -1268,8 +1272,8 @@ textarea.form-input{
 
     <div class="sheet-header">
       <div class="sheet-title" id="detailTitle">Trip Details</div>
-      <button class="close-btn" onclick="closeDetail()">
-        <i class="ti ti-x"></i>
+      <button class="close-btn" aria-label="Cancel" onclick="closeDetail()">
+        ×
       </button>
     </div>
 
@@ -1283,8 +1287,8 @@ textarea.form-input{
 
     <div class="sheet-header">
       <div class="sheet-title" id="formTitle">Add Trip</div>
-      <button class="close-btn" onclick="closeForm()">
-        <i class="ti ti-x"></i>
+      <button class="close-btn" aria-label="Cancel" onclick="closeForm()">
+        ×
       </button>
     </div>
 
@@ -1553,8 +1557,8 @@ function createTripCard(t){
       </div>
 
       <div class="card-menu-wrap">
-        <button class="card-menu-btn" onclick="toggleCardMenu(event,'${escapeHtml(t.id)}')">
-          <i class="ti ti-dots-vertical"></i>
+        <button class="card-menu-btn" aria-label="Trip actions" onclick="toggleCardMenu(event,'${escapeHtml(t.id)}')">
+          ⋮
         </button>
 
         <div class="dropdown hidden" id="menu-${escapeHtml(t.id)}">
@@ -1591,7 +1595,7 @@ function createTripCard(t){
         <div class="route-line">
           <div class="route-dot"></div>
           <div class="route-dash"></div>
-          <div class="route-plane"><i class="ti ti-plane"></i></div>
+          <div class="route-plane">${window.stIcon?.("plane")||"→"}</div>
           <div class="route-dash"></div>
           <div class="route-dot"></div>
         </div>
@@ -1794,6 +1798,7 @@ function openDetail(id){
   `;
 
   document.getElementById("detailBody").innerHTML = html;
+  window.addTripShare?.(t);
   document.getElementById("detailOverlay").classList.remove("hidden");
 }
 
@@ -1996,7 +2001,7 @@ function renderTripForm(d){
     <div class="form-row">
       <div class="form-group">
         <label class="form-label">Primary Ticket #</label>
-        <input class="form-input" id="fTicket" value="${escapeHtml(d.ticket)}" placeholder="1087446439330">
+        <input class="form-input" id="fTicket" value="${escapeHtml(d.ticket)}" placeholder="Ticket number">
       </div>
 
       <div class="form-group">
@@ -2015,7 +2020,7 @@ function renderTripForm(d){
 
     <div class="form-group">
       <label class="form-label">Additional Passengers with Ticket Numbers</label>
-      <textarea class="form-input" id="fTraveler2" placeholder="Arsala Hassan - 1087446439331&#10;Ali Saeed - 1087446439332">${escapeHtml(d.traveler2)}</textarea>
+      <textarea class="form-input" id="fTraveler2" placeholder="Passenger name · ticket number, one per line">${escapeHtml(d.traveler2)}</textarea>
     </div>
 
     <button class="secondary-btn" type="button" onclick="saveCurrentPrimaryTraveler()">
@@ -2135,6 +2140,7 @@ function saveTrip(){
   const data = collectCurrentFormData();
 
   const trip = {
+    ...oldTrip,
     id: editingTripId || makeId("trip"),
     status: oldTrip ? oldTrip.status : "upcoming",
     ...data

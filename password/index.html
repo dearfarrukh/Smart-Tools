@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="../images/icon.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover" />
 
   <title>Password Generator</title>
 
@@ -648,6 +648,10 @@
       }
     }
   </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body class="smart-tools-color-theme">
@@ -825,7 +829,7 @@ function goBackToMainPage() {
     // Same key as main page: smartToolsTheme
     // =========================
     function applySmartToolsTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
       const themeBtn = document.getElementById("smartThemeToggleBtn");
 
       document.body.classList.remove("smart-tools-color-theme");
@@ -850,6 +854,7 @@ function goBackToMainPage() {
       }
 
       applySmartToolsTheme();
+      window.dispatchEvent(new Event("st-theme"));
     }
 
     // =========================
@@ -1096,8 +1101,14 @@ function goBackToMainPage() {
     // =========================
     // GET RANDOM CHARACTER
     // =========================
+    function secureIndex(n){
+      if(!Number.isSafeInteger(n)||n<=0||n>4294967296)throw Error("Choose valid character options.");
+      const limit=4294967296-(4294967296%n),u=new Uint32Array(1);
+      do{crypto.getRandomValues(u)}while(u[0]>=limit);
+      return u[0]%n;
+    }
     function getRandomCharacter(characterSet) {
-      const randomIndex = Math.floor(Math.random() * characterSet.length);
+      const randomIndex = secureIndex(characterSet.length);
       return characterSet.charAt(randomIndex);
     }
 
@@ -1106,7 +1117,7 @@ function goBackToMainPage() {
     // =========================
     function shufflePasswordArray(array) {
       for (let i = array.length - 1; i > 0; i--) {
-        const randomIndex = Math.floor(Math.random() * (i + 1));
+        const randomIndex = secureIndex(i+1);
         const temp = array[i];
         array[i] = array[randomIndex];
         array[randomIndex] = temp;

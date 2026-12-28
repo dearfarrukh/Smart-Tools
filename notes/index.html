@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="../images/icon.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <title>Notes</title>
 
@@ -768,6 +768,10 @@
       }
     }
   </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body class="smart-tools-color-theme">
@@ -893,7 +897,7 @@
     // Follows main page key: smartToolsHomeTheme
     // =========================
     function applySmartToolsTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
       document.body.classList.remove("smart-tools-color-theme");
       document.body.classList.remove("smart-tools-dark-theme");
@@ -1696,7 +1700,7 @@ function closeCloudMenu() {
         if (allNotes.length === 0) {
           notesList.innerHTML = `
             <div class="empty-notes-box">
-              <div class="empty-notes-icon">📝</div>
+              <div class="empty-notes-icon"><svg width="36" height="36" viewBox="0 0 24 24" stroke="currentColor" fill="none"><path d="M4 3H20V21H4ZM4 8H20M8 12H16M8 16H13"/></svg></div>
               No Notes<br>
               Tap + to create your first note.
             </div>
@@ -1712,6 +1716,8 @@ function closeCloudMenu() {
         return;
       }
 
+      let pins=new Set();try{pins=new Set(JSON.parse(localStorage.getItem("smartToolsNotePinsV1")||"[]"))}catch{}
+      filteredNotes.sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)) || Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
       notesList.innerHTML = filteredNotes.map(function(note) {
         const heading = escapeHtml(getNoteHeading(note));
         const preview = escapeHtml(getNotePreview(note));
@@ -1731,7 +1737,7 @@ function closeCloudMenu() {
               ontouchend="endSwipe(event, this)"
               onmousedown="startMouseSwipe(event, this)"
             >
-              <div class="note-row-title">${heading}</div>
+              <div class="note-row-title">${pins.has(note.id)?'<span class="pin-mark">Pinned</span>':""}${heading}</div>
               <div class="note-row-date">${dateText}</div>
               <div class="note-row-preview">${preview}</div>
             </div>
@@ -1758,7 +1764,7 @@ function closeCloudMenu() {
       const editorTopTitle = document.getElementById("editorTopTitle");
 
       if (notesListPage) notesListPage.style.display = "none";
-      if (noteEditorPage) noteEditorPage.style.display = "block";
+      if (noteEditorPage) noteEditorPage.style.display = "block";window.refreshPin?.();
       if (editor) editor.value = "";
       if (editorDateLine) editorDateLine.innerText = formatEditorDate(new Date().toISOString());
       if (editorTopTitle) editorTopTitle.innerText = "New Note";
@@ -1794,7 +1800,7 @@ function closeCloudMenu() {
       const editorTopTitle = document.getElementById("editorTopTitle");
 
       if (notesListPage) notesListPage.style.display = "none";
-      if (noteEditorPage) noteEditorPage.style.display = "block";
+      if (noteEditorPage) noteEditorPage.style.display = "block";window.refreshPin?.();
       if (editor) editor.value = note.body || note.title || "";
       if (editorDateLine) editorDateLine.innerText = formatEditorDate(note.updatedAt || note.createdAt);
       if (editorTopTitle) editorTopTitle.innerText = getNoteHeading(note);
@@ -1810,6 +1816,7 @@ function closeCloudMenu() {
     // Saves note before closing
     // =========================
     function closeNoteEditor() {
+      if(currentNoteId && !cleanNoteBody(document.getElementById("noteBodyEditor").value)){askDeleteCurrentNote();return}
       saveCurrentNoteIfNeeded();
 
       const notesListPage = document.getElementById("notesListPage");
@@ -1847,6 +1854,7 @@ function closeCloudMenu() {
     // SAVE CURRENT NOTE IF NEEDED
     // =========================
     function saveCurrentNoteIfNeeded() {
+      if(!noteHasChanged)return;
       const editor = document.getElementById("noteBodyEditor");
       if (!editor) return;
 
@@ -1859,15 +1867,16 @@ function closeCloudMenu() {
       }
 
       if (currentNoteId === null) {
+        const newId="note_"+Date.now()+"_"+Math.random().toString(16).slice(2);
         notes.unshift({
-          id: "note_" + Date.now() + "_" + Math.random().toString(16).slice(2),
+          id:newId,
           title: "",
           body: body,
           createdAt: now,
           updatedAt: now
         });
 
-        saveNotesData(notes);
+        saveNotesData(notes);currentNoteId=newId;noteHasChanged=false;
         return;
       }
 
@@ -1879,19 +1888,13 @@ function closeCloudMenu() {
         return;
       }
 
-      if (body === "") {
-        addDeletedNoteId(currentNoteId);
-        notesAllowIntentionalDeleteCloudSave = true;
-        notes.splice(index, 1);
-        saveNotesData(notes);
-        return;
-      }
+      if(!body)return; // Empty edits require an explicit confirmed deletion.
 
       notes[index].title = "";
       notes[index].body = body;
       notes[index].updatedAt = now;
 
-      saveNotesData(notes);
+      saveNotesData(notes);noteHasChanged=false;
     }
 
     // =========================

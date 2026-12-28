@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="../images/icon.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <title>Contract Generator</title>
 
@@ -475,7 +475,9 @@
       }
     }
   </style>
-</head>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><link rel="stylesheet" href="../shared/office.css">
+<script defer src="../shared/work.js"></script><script defer src="../shared/office-tools.js"></script></head>
 
 <body class="smart-tools-dark-theme">
 
@@ -513,7 +515,7 @@
         <div class="card">
           <div class="card-title">Choose Contract</div>
           <div class="card-subtitle">
-            WFC and NFC use separate layout coding inside this same file.
+            Select a company to load its two-page template.
           </div>
 
           <div class="type-grid">
@@ -811,7 +813,7 @@ expiryDate: {
     // APPLY THEME FROM MAIN SMART TOOLS
     // =========================
     function applySmartToolsTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
       document.body.classList.remove("smart-tools-dark-theme");
       document.body.classList.remove("smart-tools-color-theme");

@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="../images/icon.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <title>PDF / Excel to CSV</title>
 
@@ -479,7 +479,9 @@
       }
     }
   </style>
-</head>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><link rel="stylesheet" href="../shared/office.css">
+<script defer src="../shared/work.js"></script><script defer src="../shared/office-tools.js"></script></head>
 
 <body class="smart-tools-color-theme">
 
@@ -512,14 +514,14 @@
       <div>
 
         <div class="card">
-          <div class="card-title">Upload Files</div>
+          <div class="card-title">Upload</div>
           <div class="card-subtitle">
             Choose PDF, Excel, or CSV files. You can select more than one file.
           </div>
 
           <label class="file-upload-box" for="converterFileInput">
             <div class="file-upload-icon">📄</div>
-            <div class="file-upload-title">Tap to Choose Files</div>
+            <div class="file-upload-title">Choose files or drop here</div>
             <div class="file-upload-subtitle">
               Supported: PDF, XLSX, XLS, CSV
             </div>
@@ -541,7 +543,7 @@
           </div>
 
           <div class="button-row" style="margin-top:18px;">
-            <button class="action-btn find-btn" onclick="convertSelectedFilesToCsv()">Convert to CSV</button>
+            <button class="action-btn find-btn" onclick="verifyUpload()">Verify checks</button>
             <button class="action-btn reset-btn" onclick="resetPdfExcelConverter()">Reset</button>
           </div>
         </div>
@@ -595,20 +597,20 @@
       <div>
 
         <div class="card">
-          <div class="card-title">Status</div>
+          <div class="card-title">Verification</div>
           <div class="card-subtitle">
             Conversion message and row count will show here.
           </div>
 
           <div id="converterStatusBox" class="result-box">
             <div class="result-placeholder">
-              Upload files and press <strong>Convert to CSV</strong>.
+              Upload files and press <strong>Verify checks</strong>.
             </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">CSV Output</div>
+          <div class="card-title">Download</div>
           <div class="card-subtitle">
             Bank upload format: I, account number, check number, date MMDDYY, amount, payee.
           </div>
@@ -646,7 +648,7 @@
     // Follows main page key: smartToolsHomeTheme
     // =========================
     function applySmartToolsTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
       document.body.classList.remove("smart-tools-color-theme");
       document.body.classList.remove("smart-tools-dark-theme");
@@ -740,7 +742,7 @@
       converterSelectedFiles = Array.from(event.target.files || []);
       document.getElementById("converterCsvOutput").value = "";
       renderConverterFileList();
-      setConverterStatus("ready", converterSelectedFiles.length + " file(s) selected. Press Convert to CSV.");
+      setConverterStatus("ready", converterSelectedFiles.length + " file(s) selected. Press Verify checks.");
     }
 
     // =========================
@@ -1394,7 +1396,7 @@
 
       document.getElementById("converterCsvOutput").value = "";
 
-      setConverterStatus("ready", "Upload files and press Convert to CSV.");
+      setConverterStatus("ready", "Upload files and press Verify checks.");
 
       applySmartToolsTheme();
     }
@@ -1418,7 +1420,7 @@
       applySmartToolsTheme();
       loadConverterAccountInputs();
       renderConverterFileList();
-      setConverterStatus("ready", "Upload files and press Convert to CSV.");
+      setConverterStatus("ready", "Upload files and press Verify checks.");
     });
   </script>
 

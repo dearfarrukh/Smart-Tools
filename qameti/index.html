@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="../images/icon.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <title>Qameti Tracker</title>
 
@@ -726,6 +726,10 @@
       .action-btn { width: 100%; }
     }
   </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body class="smart-tools-color-theme">
@@ -774,7 +778,7 @@
       <div class="previous-title-row">
         <div>
           <div class="previous-title">Previous / Completed</div>
-          <div class="previous-small">Dropdown only shows completed qameti records.</div>
+          <div class="previous-small">Choose an account to see its history.</div>
         </div>
       </div>
 
@@ -955,7 +959,7 @@
     // Follows main page key: smartToolsHomeTheme
     // =========================
     function applySmartToolsTheme() {
-      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+      const savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
       document.body.classList.remove("smart-tools-color-theme");
       document.body.classList.remove("smart-tools-dark-theme");
@@ -1046,6 +1050,7 @@
       const cleanPayment = payment && typeof payment === "object" ? payment : {};
 
       return {
+        ...cleanPayment,
         id: cleanPayment.id || ("payment_" + qametiId + "_" + index),
         label: cleanPayment.label || monthInfo.label,
         dueDate: cleanPayment.dueDate || monthInfo.date,
@@ -1071,8 +1076,10 @@
       for (let i = 0; i < months; i++) {
         payments.push(normalizeQametiPayment(oldPayments[i], qametiId, i, monthly, startMonth, dueDay));
       }
+      if(oldPayments.length>months) payments.push(...oldPayments.slice(months));
 
       return {
+        ...raw,
         id: qametiId,
         name: raw.name || "Qameti",
         currency: raw.currency || "$",
@@ -1442,17 +1449,19 @@
           const monthInfo = getQametiMonthInfo(startMonth, i, dueDay);
           const oldPayment = oldPayments[i] || {};
           newPayments.push({
+            ...oldPayment,
             id: oldPayment.id || ("payment_" + qameti.id + "_" + i),
             label: monthInfo.label,
             dueDate: oldPayment.dueDate || monthInfo.date,
             paidDate: oldPayment.paidDate || "",
             method: oldPayment.method || "",
-            amount: oldPayment.amount || monthly,
+            amount: oldPayment.amount ?? monthly,
             notes: oldPayment.notes || ""
           });
         }
 
         if (JSON.stringify(oldPayments) !== JSON.stringify(newPayments)) {
+          if(oldPayments.length>months)return;
           qameti.payments = newPayments;
           changed = true;
         }
@@ -1493,7 +1502,7 @@
     }
 
     function renderQametiPage() {
-      renderRunningQametiCards();
+      renderRunningQametiCards();window.renderPlanSummary?.();
       renderQametiDropdown();
       renderQametiDetailOnly();
       applySmartToolsTheme();
@@ -1597,7 +1606,7 @@
 
           <div>
             <div class="card">
-              <div class="card-title">Monthly Payment Lines</div>
+              <div class="card-title">Payment schedule</div>
               <div class="card-subtitle">Tap any month to add paid date, payment method, amount, and notes.</div>
               <div class="qameti-month-list">${renderQametiPaymentRows(qameti)}</div>
             </div>
@@ -1605,6 +1614,7 @@
         </div>
       `;
 
+      window.renderPlanDetail?.(qameti);
       applySmartToolsTheme();
     }
 
@@ -1615,7 +1625,7 @@
       return payments.map((payment, index) => {
         const isPaid = !!payment.paidDate;
         const rowClass = isPaid ? "paid" : "pending";
-        const statusText = isPaid ? "✅ Paid" : "⏳ Pending";
+        const statusText = isPaid ? "Paid" : "Unpaid";
         const method = payment.method || "—";
         const paidDate = payment.paidDate || "Not yet";
         const amount = Number(payment.amount || qameti.monthly || 0);
@@ -1827,12 +1837,13 @@
 
       saveQametiData(data);
       closeQametiPaymentPopup();
-      renderRunningQametiCards();
+      renderRunningQametiCards();window.renderPlanSummary?.();
       renderQametiDropdown();
       renderQametiDetailOnly();
     }
 
     function markQametiPaymentUnpaid() {
+      if(!confirm("Mark this payment unpaid and remove its payment date and method?"))return;
       const paidDateInput = document.getElementById("qametiPaymentPaidDateInput");
       const methodInput = document.getElementById("qametiPaymentMethodInput");
       if (paidDateInput) paidDateInput.value = "";

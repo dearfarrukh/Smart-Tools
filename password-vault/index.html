@@ -589,6 +589,10 @@ body.smart-tools-color-theme .heroCard{
   }
 }
 </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body>
@@ -665,7 +669,7 @@ body.smart-tools-color-theme .heroCard{
 
   <div class="heroCard">
     <div class="heroIcon">🗝️</div>
-    <div class="heroTitle">My Logins</div>
+    <div class="heroTitle">Unlocked · My logins</div>
     <div class="heroText">
       Save website name, username, password, and notes. Use copy buttons when needed.
     </div>
@@ -698,7 +702,7 @@ body.smart-tools-color-theme .heroCard{
     <input id="usernameInput" class="inputBox" placeholder="Example: myemail@gmail.com">
 
     <label class="inputLabel">Password</label>
-    <input id="passwordInput" class="inputBox" placeholder="Enter password">
+    <input id="passwordInput" type="password" autocomplete="new-password" class="inputBox" placeholder="Enter password">
 
     <label class="inputLabel">Notes</label>
     <textarea id="notesInput" class="textArea" placeholder="Optional notes"></textarea>
@@ -758,7 +762,7 @@ document.addEventListener("DOMContentLoaded", function(){
 ========================= */
 function applyPasswordVaultTheme(){
 
-  let savedTheme = localStorage.getItem("smartToolsHomeTheme") || "dark";
+  let savedTheme = localStorage.getItem("smartToolsHomeTheme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"color");
 
   document.body.classList.remove("smart-tools-color-theme");
   document.body.classList.remove("smart-tools-dark-theme");
@@ -882,7 +886,7 @@ async function createNewVault(){
     openVaultScreen();
 
   }catch(error){
-    console.error(error);
+
     showToast("Could not create vault");
     clearPasscode();
   }
@@ -911,7 +915,7 @@ async function unlockExistingVault(){
     openVaultScreen();
 
   }catch(error){
-    console.error(error);
+
     showToast("Wrong passcode");
     enteredPasscode = "";
     updateDots();
@@ -933,6 +937,9 @@ function openVaultScreen(){
    LOCK VAULT
 ========================= */
 function lockVault(){
+  closeLoginModal();closeBackupModal();
+  document.getElementById("vaultList").replaceChildren();
+  document.getElementById("searchInput").value="";
 
   vaultUnlocked = false;
   vaultData = [];
@@ -1087,6 +1094,8 @@ function openEditModal(index){
 }
 
 function closeLoginModal(){
+  window.maskVault?.();
+  for(const k of ["siteInput","usernameInput","passwordInput","notesInput"])document.getElementById(k).value="";
   document.getElementById("loginModal").style.display = "none";
 }
 
@@ -1129,7 +1138,7 @@ async function saveLogin(){
     showToast("Login saved");
   }else{
     loginItem.createdAt = vaultData[editIndex].createdAt || new Date().toISOString();
-    vaultData[editIndex] = loginItem;
+    vaultData[editIndex] = {...vaultData[editIndex],...loginItem};
     showToast("Login updated");
   }
 
@@ -1198,8 +1207,8 @@ function renderVaultList(){
       ${item.notes ? `<div class="vaultNotes">${escapeHTML(item.notes)}</div>` : ""}
 
       <div class="actionGrid">
-        <button class="miniBtn copyBtn" onclick="copyUsername(${index})">User</button>
-        <button class="miniBtn copyBtn" onclick="copyPassword(${index})">Pass</button>
+        <button class="miniBtn copyBtn" onclick="copyUsername(${index})">Copy user</button>
+        <button class="miniBtn copyBtn" onclick="copyPassword(${index})">Copy password</button>
         <button class="miniBtn editBtn" onclick="openEditModal(${index})">Edit</button>
         <button class="miniBtn deleteBtn" onclick="deleteLogin(${index})">Delete</button>
       </div>
@@ -1331,7 +1340,7 @@ function importBackupFile(event){
       lockVault();
 
     }catch(error){
-      console.error(error);
+
       showToast("Could not import backup");
     }
   };

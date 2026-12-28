@@ -1,0 +1,107 @@
+@media screen{
+:root body.st-child[data-st-page]{--brand:#6438ce;--cta:#6639d6;--wash:#eee8ff;accent-color:var(--cta);padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+:root[data-dark] body.st-child[data-st-page]{--brand:#c8b4ff;--cta:#7045cf;--wash:#392e57}
+body.st-child :is(.app-shell,.app,.app-wrap,.page,.tools-layout,.password-generator-layout,.security-grid){min-width:0;background:transparent!important;color:var(--fg)!important}
+body.st-child :is(.header,.top-bar-wrap,.topbar,.topBar,.notes-top-bar,.editor-top-bar,.sheet-header,.bottom-nav){background:var(--paper)!important;color:var(--fg)!important;box-shadow:none!important;border:none!important}
+body.st-child :is(.card,.heroCard,.cloud-sync-card,.running-qameti-card,.qameti-month-row,.addCard,.groceryItem,.traveler-card,.info-section,.security-card,.stat-box,.search-box,.converterCard,.currencyBox,.notes-list-card,.vaultItem,.qr-preview-box,.saved-list,.keyBtn,.sheet,.modalCard,.modalBox,.qameti-popup-card,.hero-card,.inner-page-hero){
+ background:var(--panel)!important;color:var(--fg)!important;border:1px solid var(--edge)!important;border-radius:21px!important;box-shadow:0 5px 18px #18113906!important;min-width:0}
+body.st-child :is(.heroTitle,.topTitle,.header-title,.itemName,.top-bar-title,.sectionTitle,.card-title,.security-card h3,.running-qameti-name,.qameti-month-title,.note-row-title,.big-title-row,.titleBox,.field-label,.currencyName,.form-label,.qameti-field-label,.previous-title,.running-section-title,.sheet-header,.security-card h3,.vaultPass){color:var(--fg)!important;letter-spacing:-.025em}
+body.st-child :is(.card-subtitle,.header-sub,.heroText,.security-card p,.note-row-preview,.note-row-date,.running-qameti-progress,.qameti-month-details,.editor-date-line,.currencyCode,.catBadge,.stat-label){color:var(--hint)!important;font-size:14px!important}
+body.st-child :is(.back-btn,.backBtn,.iconBtn,.topIcon,.miniBtn,.filter-pill,.heroIcon,.security-icon,.hero-icon,.swapCircle,.p-btn,.toolBtn,.type-filter-btn,.toggle-btn,.qtyBadge,.pin-mark,.refreshBtn,.nav-item.active){background:var(--wash)!important;color:var(--brand)!important;border:none!important;box-shadow:none!important}
+body.st-child :is(.btn-add,.fab,.btn-save,.p-btn[aria-pressed=true],.filter-pill.active,.type-filter-btn.active,.toggle-btn.active,.bought .checkBtn,.logo-icon){background:var(--cta)!important;color:white!important}
+.p-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:12px auto}
+.p-row select{width:auto;max-width:54%!important}
+body.st-child .p-btn{font:600 14px/1.2 -apple-system,Arial,sans-serif;border-radius:14px;padding:10px 13px;min-height:42px;cursor:pointer}
+body.st-child [hidden]{display:none!important}
+body.st-child :is(.security-icon,.heroIcon,.hero-icon,.logo-icon,.topIcon,.empty-notes-icon) svg{width:28px;height:28px}
+body.st-child :is(.modalOverlay,.overlay,.del-overlay,.qameti-popup-overlay,.big-modal){z-index:12000!important}
+body.st-child :is(.modalBox,.modalCard,.sheet,.qameti-popup-card){max-height:89dvh;overflow:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom));animation:rise .22s ease-out}
+@keyframes rise{from{opacity:.5;transform:translateY(24px)}}
+@media(max-width:620px){body.st-child :is(.modalOverlay,.qameti-popup-overlay){align-items:flex-end!important;padding:0!important}body.st-child :is(.modalBox,.modalCard,.qameti-popup-card){border-radius:24px 24px 0 0!important;width:100%!important}}
+body.st-child :is(.note-row,#noteEditorPage,#notesListPage,.editor-inner){background:var(--panel)!important;color:var(--fg)!important}
+body.st-child #notesListPage{background:var(--paper)!important}
+body.st-child #noteBodyEditor{background:transparent!important;border:0!important;line-height:1.6;font-size:18px!important;padding-bottom:130px!important}
+.pin-mark{display:inline-block;padding:3px 7px;font-size:12px;border-radius:7px;margin-right:6px}
+.p-summary,body.st-child .rateCard{background:linear-gradient(123deg,#4b2baf,#804ee0)!important;border-radius:24px;padding:23px;color:white!important;box-shadow:0 10px 24px #4720bd1c;margin-bottom:20px}
+.p-summary strong{font-size:26px;letter-spacing:-.04em}.p-summary div{margin-top:10px}
+body.st-child .qameti-month-row{border-left:4px solid #ef9a38!important}
+body.st-child .qameti-month-row.paid{border-left-color:#23ad7a!important}
+body.st-child .groceryItem.bought .itemName{text-decoration:line-through;color:var(--hint)!important}
+body.st-child .masked :is(.card-number,.card-exp-val){visibility:hidden}
+.card-wrapper{scroll-margin-block:100px}
+body.st-child :is(.card-visual,.trip-card){border-radius:24px!important;box-shadow:0 12px 28px #1611301c!important}
+body.st-child .action-row{display:flex;flex-wrap:wrap}
+body.st-child .file-upload-box{border:2px dashed var(--brand)!important;background:var(--wash)!important;color:var(--brand)!important;border-radius:22px}
+progress{display:block;margin:12px auto;width:95%}
+body.st-child .dragging{outline:4px solid var(--brand)}
+body.st-child .amountInput{font-size:26px!important;font-weight:650;font-variant-numeric:tabular-nums}
+body.st-child .swapCircle{cursor:pointer}
+body.st-child .rateCard *{color:white!important}
+body.st-child .security-card{text-align:left;padding:22px!important}
+body.st-child .security-icon{display:grid;place-items:center;border-radius:17px}
+body.st-child .password-range{accent-color:var(--cta)}
+body.st-child .qr-output img{background:white;padding:12px}
+[data-st-page=weather] #searchBox{min-width:0}
+[data-st-page=weather] :is(#searchWrap,.glassCard,.detailBox,#bottomNav){background:#20174866!important;border:1px solid #ffffff29!important;border-radius:22px;backdrop-filter:blur(20px)}
+[data-dark] #weatherApp{background:linear-gradient(#14152c,#312550)!important}
+[data-st-page=Test] .bottom-nav{position:static!important;transform:none!important}
+[data-st-page=Test] .fab-wrap{bottom:100px!important}
+@media(min-width:860px){body.st-child .card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}body.st-child[data-st-page=cards-wallet] .app{max-width:980px!important}}
+@media(prefers-reduced-motion:reduce){body.st-child *{animation:none!important;transition:none!important}}
+}
+@media screen{
+body.st-child :is(.inner-page-hero,.heroCard),body.st-child[data-st-page=Test] .header{background:linear-gradient(122deg,#4d2aba,#8556df)!important;color:#fff!important;border:none!important}
+body.st-child :is(.inner-page-hero h1,.inner-page-hero p,.heroCard .heroTitle,.heroCard .heroText){color:white!important}
+body.st-child :is(.emptyState,.empty-box,.itemInputWrap,.qtyChip,.search-wrap,.empty-notes-box,.empty-state,.nav-item,.search-box,.back-main-btn,.add-note-btn,.editor-back-btn,.editor-done-btn){background:var(--paper)!important;color:var(--brand)!important}
+body.st-child :is(.empty-box,.emptyState,.empty-state,.search-box,.search-wrap){box-shadow:none!important;border:none!important}
+body.st-child :is(.empty-box strong,.empty-state .title,.emptyTitle,.stat-num,.stat-label,.nav-item span,.filter-pill,.amountInput,.inputLabel,.modalTitle,.sheet-title){color:var(--fg)!important}
+body.st-child :is(.emptyText,.empty-box div,.empty-state .sub,.section-small,.empty-notes-box div,.header-sub){color:var(--hint)!important}
+body.st-child :is(#addItemBtn,.btn-primary,.greenBtn,.blue-btn,.filter-pill.active,.modalBtn.save){background:var(--cta)!important;color:white!important;box-shadow:none!important}
+body.st-child :is(.file-upload-icon,.emptyIcon,.empty-state .icon,.itemInputWrap span) svg{width:32px;height:32px;color:var(--brand)}
+body.st-child .itemInputWrap span svg{width:18px;height:18px}
+body.st-child .nav-item{font-size:15px!important;opacity:1!important}
+body.st-child .nav-item span{font-size:14px!important}
+body.st-child .back-btn{font-size:24px!important}
+body.st-child .empty-state{grid-column:1/-1}
+body.st-child .search-wrap{padding-block:6px}
+body.st-child .search-wrap input{width:100%}
+body.st-child[data-st-page=cards-wallet] :is(.header,.search-wrap,.card-list,.filter-row,.p-row){max-width:950px;margin-inline:auto}
+body.st-child[data-st-page=weather] #bottomNav{background:#30245d!important}
+body.st-child[data-st-page=weather] .navButton{color:white!important;opacity:1}
+body.st-child[data-st-page=weather] .navButton.active{background:#6744ba!important}
+body.st-child .nav-item.active span{color:var(--brand)!important}
+body.st-child .p-row button{font-size:14px!important}
+}
+@media screen{
+body.st-child .toast{bottom:calc(106px + env(safe-area-inset-bottom))!important}
+body.st-child[data-st-page=Test] .header :is(.stat-num,.stat-label,.app-title){color:white!important}
+body.st-child[data-st-page=Test] .bottom-nav{gap:5px;padding:8px;display:flex;justify-content:center;align-items:center}
+body.st-child .p-btn{text-decoration:none}
+body.st-child .actionGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.st-child .work-sheet textarea{width:100%}
+body.st-child .card-visual{max-width:480px;margin:auto}
+body.st-child .card-wrapper:only-child{grid-column:1/-1}
+body.st-child[data-st-page=cards-wallet] .sheet{color:var(--fg)!important}
+body.st-child[data-st-page=cards-wallet] .field-label{margin-top:10px}
+@media(min-width:800px){
+body.st-child[data-st-page=travel-wallet] .app{max-width:940px!important}
+body.st-child[data-st-page=travel-wallet] .cards-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(325px,1fr));gap:20px}
+body.st-child[data-st-page=travel-wallet] .empty-box{grid-column:1/-1}
+body.st-child .qameti-month-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+}
+@media screen{
+body.st-child[data-st-page=travel-wallet] :is(.trip-card,.ticket-route,.ticket-footer,.close-btn,.card-menu-btn){background:var(--panel)!important;color:var(--fg)!important}
+body.st-child[data-st-page=travel-wallet] .ticket-top{background:var(--wash)!important}
+body.st-child[data-st-page=travel-wallet] :is(.trip-name,.airport-code,.section-title){color:var(--fg)!important}
+body.st-child[data-st-page=travel-wallet] :is(.airport-label,.date-row){color:var(--hint)!important}
+body.st-child[data-st-page=travel-wallet] :is(.close-btn,.card-menu-btn){font-size:23px!important;min-width:40px;min-height:40px}
+body.st-child[data-st-page=travel-wallet] .route-plane svg{transform:rotate(90deg);width:19px;height:19px}
+body.st-child[data-st-page=travel-wallet] .trip-card{border:1px solid var(--edge)}
+}
+@media screen{
+body.st-child[data-st-page=Test] .fab-wrap{right:max(15px,calc(50% - 220px))}
+body.st-child[data-st-page=Test] .filter-bar{background:var(--paper)}
+body.st-child[data-st-page=weather] :is(.navIcon,#searchIcon) svg{width:18px;height:18px}
+body.st-child[data-st-page=weather] #searchBox{font-size:16px}
+}

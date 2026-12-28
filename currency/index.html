@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
 <title>USD PKR Converter</title>
 
 <style>
@@ -258,6 +258,10 @@ body{
   }
 }
 </style>
+<script defer src="../shared/navigation.js"></script>
+<link rel="stylesheet" href="../shared/work.css"><script defer src="../shared/work.js"></script>
+<link rel="stylesheet" href="../shared/personal.css">
+<script defer src="../shared/personal.js"></script>
 </head>
 
 <body>
@@ -276,7 +280,7 @@ body{
   </div>
 
   <div class="rateCard">
-    <div class="rateLabel">Live Exchange Rate</div>
+    <div class="rateLabel">USD / PKR exchange rate</div>
     <div class="rateValue" id="rateValue">Loading...</div>
     <div class="rateSub" id="rateStatus">Getting latest USD to PKR rate</div>
   </div>
@@ -302,7 +306,7 @@ body{
       >
     </div>
 
-    <div class="swapCircle">⇅</div>
+    <button class="swapCircle" aria-label="Switch currency direction">⇅</button>
 
     <div class="currencyBox">
       <div class="currencyTop">
@@ -360,10 +364,11 @@ async function loadLiveRate(){
       throw new Error("PKR rate not found");
     }
 
+    if(!Number.isFinite(Number(data.rates.PKR))||Number(data.rates.PKR)<=0)throw Error("Invalid rate");
     usdToPkrRate = Number(data.rates.PKR);
 
     localStorage.setItem("smartToolsUsdToPkrRate", String(usdToPkrRate));
-    localStorage.setItem("smartToolsUsdToPkrRateTime", new Date().toLocaleString());
+    localStorage.setItem("smartToolsUsdToPkrRateTime", new Date(data.time_last_update_unix?data.time_last_update_unix*1000:Date.now()).toISOString());
 
     showRate("live");
     recalculateCurrentInput();
@@ -371,12 +376,12 @@ async function loadLiveRate(){
   }catch(error){
     const savedRate = Number(localStorage.getItem("smartToolsUsdToPkrRate") || "0");
 
-    if(savedRate > 0){
+    if(Number.isFinite(savedRate)&&savedRate>0){
       usdToPkrRate = savedRate;
       showRate("saved");
       recalculateCurrentInput();
     }else{
-      usdToPkrRate = 280;
+      usdToPkrRate = 0;
       showRate("fallback");
       recalculateCurrentInput();
     }
@@ -388,18 +393,11 @@ function showRate(type){
   const rateStatus = document.getElementById("rateStatus");
   const savedTime = localStorage.getItem("smartToolsUsdToPkrRateTime");
 
-  rateValue.innerText = "1 USD = " + formatNumber(usdToPkrRate) + " PKR";
-
-  if(type === "live"){
-    rateStatus.innerText = "Live rate updated now";
-    rateStatus.className = "rateSub statusGood";
-  }else if(type === "saved"){
-    rateStatus.innerText = "Using last saved rate: " + (savedTime || "");
-    rateStatus.className = "rateSub statusGood";
-  }else{
-    rateStatus.innerText = "Internet failed. Temporary estimated rate is being used.";
-    rateStatus.className = "rateSub statusBad";
-  }
+  if(!usdToPkrRate){rateValue.innerText="Rate unavailable";rateStatus.textContent="Reconnect and tap Update rate.";rateStatus.className="rateSub statusBad";return}
+  rateValue.textContent="1 USD = "+formatNumber(usdToPkrRate)+" PKR";
+  const date=new Date(savedTime||""),stale=!Number.isFinite(+date)||Date.now()-date.getTime()>86400000;
+  rateStatus.textContent=(type==="saved"?"Offline · saved rate":"Latest available")+(stale?" · Outdated":"")+" · "+(Number.isFinite(+date)?date.toLocaleString():savedTime||"Time unavailable");
+  rateStatus.className="rateSub "+(stale||type==="saved"?"statusBad":"statusGood");
 }
 
 function convertFromUSD(){
@@ -410,7 +408,7 @@ function convertFromUSD(){
 
   const usd = Number(usdInput.value);
 
-  if(!usdInput.value || usd <= 0){
+  if(!usdToPkrRate || !usdInput.value || usd <= 0){
     pkrInput.value = "";
     return;
   }
@@ -426,7 +424,7 @@ function convertFromPKR(){
 
   const pkr = Number(pkrInput.value);
 
-  if(!pkrInput.value || pkr <= 0){
+  if(!usdToPkrRate || !pkrInput.value || pkr <= 0){
     usdInput.value = "";
     return;
   }
